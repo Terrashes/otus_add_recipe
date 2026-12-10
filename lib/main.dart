@@ -1,25 +1,26 @@
 import 'package:flutter/material.dart';
 
 import 'src/data/recipe_manager.dart';
-import 'src/models/recipe.dart';
+import 'src/data/recipe_store.dart';
 import 'src/screens/recipes_page.dart';
 import 'src/theme/app_theme.dart';
 
 void main() {
-  const recipeManager = RecipeManager();
-  runApp(OtusFoodApp(recipes: recipeManager.getRecipes()));
+  WidgetsFlutterBinding.ensureInitialized();
+  final recipeManager = RecipeManager(store: PreferencesRecipeStore());
+  runApp(OtusFoodApp(recipeManager: recipeManager));
 }
 
 class OtusFoodApp extends StatelessWidget {
-  const OtusFoodApp({super.key, required this.recipes});
+  const OtusFoodApp({super.key, required this.recipeManager});
 
-  final List<Recipe> recipes;
+  final RecipeManager recipeManager;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Otus Food',
     debugShowCheckedModeBanner: false,
     theme: appTheme,
-    home: RecipesPage(recipes: recipes),
+    home: RecipeCatalog(recipeManager: recipeManager),
   );
 }

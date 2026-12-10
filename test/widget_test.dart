@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:otus_add_recipe/main.dart';
 import 'package:otus_add_recipe/src/data/recipe_manager.dart';
+import 'package:otus_add_recipe/src/data/recipe_store.dart';
+import 'package:otus_add_recipe/src/models/recipe.dart';
 import 'package:otus_add_recipe/src/widgets/recipe_card.dart';
 
 void main() {
@@ -11,8 +13,9 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(428, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    final recipes = const RecipeManager().getRecipes();
-    await tester.pumpWidget(OtusFoodApp(recipes: recipes));
+    final manager = RecipeManager(store: _MemoryRecipeStore());
+    final recipes = await manager.getRecipes();
+    await tester.pumpWidget(OtusFoodApp(recipeManager: manager));
     await tester.pumpAndSettle();
 
     expect(find.byType(Scaffold), findsOneWidget);
@@ -32,9 +35,24 @@ void main() {
   testWidgets('shows an empty state when no recipes are provided', (
     tester,
   ) async {
-    await tester.pumpWidget(const OtusFoodApp(recipes: []));
+    final manager = RecipeManager(
+      store: _MemoryRecipeStore(),
+      initialRecipes: [],
+    );
+    await tester.pumpWidget(OtusFoodApp(recipeManager: manager));
+    await tester.pumpAndSettle();
 
     expect(find.text('Рецептов пока нет'), findsOneWidget);
     expect(find.byType(RecipeCard), findsNothing);
   });
+}
+
+class _MemoryRecipeStore implements RecipeStore {
+  List<Recipe> _recipes = [];
+
+  @override
+  Future<List<Recipe>> read() async => _recipes;
+
+  @override
+  Future<void> write(List<Recipe> recipes) async => _recipes = recipes;
 }
