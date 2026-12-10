@@ -1,4 +1,4 @@
-package com.example.otus_recipe_page
+package com.example.otus_add_recipe
 
 import io.flutter.embedding.android.FlutterActivity
 

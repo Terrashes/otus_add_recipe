@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/quantity.dart';
+
 class RecipeDuration extends StatelessWidget {
   const RecipeDuration({super.key, required this.minutes});
 
@@ -11,9 +13,9 @@ class RecipeDuration extends StatelessWidget {
     final hours = minutes ~/ 60;
     final remainingMinutes = minutes % 60;
     final durationText = [
-      if (hours > 0) _quantity(hours, 'час', 'часа', 'часов'),
+      if (hours > 0) quantity(hours, 'час', 'часа', 'часов'),
       if (remainingMinutes > 0 || hours == 0)
-        _quantity(remainingMinutes, 'минута', 'минуты', 'минут'),
+        quantity(remainingMinutes, 'минута', 'минуты', 'минут'),
     ].join(' ');
 
     return Row(
@@ -31,15 +33,5 @@ class RecipeDuration extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  String _quantity(int value, String one, String few, String many) {
-    final word = switch ((value % 100, value % 10)) {
-      (>= 11 && <= 14, _) => many,
-      (_, 1) => one,
-      (_, >= 2 && <= 4) => few,
-      _ => many,
-    };
-    return '$value $word';
   }
 }

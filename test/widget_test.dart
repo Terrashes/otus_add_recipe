@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:otus_recipe_page/main.dart';
-import 'package:otus_recipe_page/src/data/recipe_manager.dart';
-import 'package:otus_recipe_page/src/widgets/recipe_card.dart';
+import 'package:otus_add_recipe/main.dart';
+import 'package:otus_add_recipe/src/data/recipe_manager.dart';
+import 'package:otus_add_recipe/src/widgets/recipe_card.dart';
 
 void main() {
   testWidgets('displays the local recipes in a scrollable list', (
