@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/recipe_manager.dart';
 import '../models/recipe.dart';
 import '../widgets/recipe_card.dart';
+import 'add_recipe_page.dart';
 
 class RecipeCatalog extends StatefulWidget {
   const RecipeCatalog({super.key, required this.recipeManager});
@@ -15,7 +16,14 @@ class RecipeCatalog extends StatefulWidget {
 }
 
 class _RecipeCatalogState extends State<RecipeCatalog> {
+  final _scrollController = ScrollController();
   late Future<List<Recipe>> _recipes = widget.recipeManager.getRecipes();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(covariant RecipeCatalog oldWidget) {
@@ -26,7 +34,27 @@ class _RecipeCatalogState extends State<RecipeCatalog> {
   }
 
   void _reload() {
-    setState(() => _recipes = widget.recipeManager.getRecipes());
+    final recipes = widget.recipeManager.getRecipes();
+    setState(() {
+      _recipes = recipes;
+    });
+  }
+
+  Future<void> _addRecipe() async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (context) =>
+            AddRecipePage(recipeManager: widget.recipeManager),
+      ),
+    );
+    if (!mounted || saved != true) {
+      return;
+    }
+
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+    _reload();
   }
 
   @override
@@ -47,7 +75,11 @@ class _RecipeCatalogState extends State<RecipeCatalog> {
         );
       }
       if (snapshot.hasData) {
-        return RecipesPage(recipes: snapshot.data!);
+        return RecipesPage(
+          recipes: snapshot.data!,
+          scrollController: _scrollController,
+          onAddRecipe: _addRecipe,
+        );
       }
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     },
@@ -55,14 +87,29 @@ class _RecipeCatalogState extends State<RecipeCatalog> {
 }
 
 class RecipesPage extends StatelessWidget {
-  const RecipesPage({super.key, required this.recipes});
+  const RecipesPage({
+    super.key,
+    required this.recipes,
+    required this.scrollController,
+    required this.onAddRecipe,
+  });
 
   final List<Recipe> recipes;
+  final ScrollController scrollController;
+  final VoidCallback onAddRecipe;
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
     value: SystemUiOverlayStyle.dark,
     child: Scaffold(
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+        shape: const CircleBorder(),
+        tooltip: 'Добавить рецепт',
+        onPressed: onAddRecipe,
+        child: const Icon(Icons.add),
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -70,7 +117,8 @@ class RecipesPage extends StatelessWidget {
             child: recipes.isEmpty
                 ? const Center(child: Text('Рецептов пока нет'))
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
+                    controller: scrollController,
+                    padding: const EdgeInsets.fromLTRB(16, 32, 16, 88),
                     itemCount: recipes.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 24),
                     itemBuilder: (context, index) =>

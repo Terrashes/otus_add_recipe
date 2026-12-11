@@ -8,11 +8,8 @@ import 'ingredient_catalog.dart';
 import 'recipe_store.dart';
 
 class RecipeManager {
-  RecipeManager({
-    required RecipeStore store,
-    List<Recipe> initialRecipes = _recipes,
-  }) : _store = store,
-       _initialRecipes = List<Recipe>.unmodifiable(initialRecipes);
+  RecipeManager({required this._store, List<Recipe> initialRecipes = _recipes})
+    : _initialRecipes = List<Recipe>.unmodifiable(initialRecipes);
 
   final RecipeStore _store;
   final List<Recipe> _initialRecipes;

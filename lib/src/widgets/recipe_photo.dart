@@ -7,6 +7,13 @@ class RecipePhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fallback = ColoredBox(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      child: const Center(child: Icon(Icons.restaurant_outlined)),
+    );
+    if (source.isEmpty) {
+      return fallback;
+    }
     final scheme = Uri.tryParse(source)?.scheme;
 
     return Image(
@@ -16,10 +23,7 @@ class RecipePhoto extends StatelessWidget {
       },
       fit: BoxFit.cover,
       excludeFromSemantics: true,
-      errorBuilder: (context, error, stackTrace) => ColoredBox(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: const Center(child: Icon(Icons.restaurant_outlined)),
-      ),
+      errorBuilder: (context, error, stackTrace) => fallback,
     );
   }
 }
